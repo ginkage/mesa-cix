@@ -750,7 +750,12 @@ init_tiler(struct panvk_gpu_queue *queue)
       .chunk_size = tiler_heap->chunk_size,
       .initial_chunk_count = phys_dev->csf.tiler.initial_chunks,
       .max_chunks = phys_dev->csf.tiler.max_chunks,
-      .target_in_flight = 65535,
+      /* Grow the heap for at most two render passes in flight; beyond that,
+       * the FW waits for earlier passes to release their chunks. With 65535,
+       * the heap grows for every queued frame (~1.8 GB for FurMark at 1080p,
+       * against ~0.9 GB with 2, at the same frame rate).
+       */
+      .target_in_flight = 2,
    };
 
    int ret = pan_kmod_ioctl(dev->drm_fd, DRM_IOCTL_PANTHOR_TILER_HEAP_CREATE,

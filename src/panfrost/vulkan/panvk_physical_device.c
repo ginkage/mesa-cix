@@ -501,7 +501,13 @@ panvk_physical_device_init(struct panvk_physical_device *device,
       /* XXX: Make dri options for thoses */
       device->csf.tiler.chunk_size = 2 * 1024 * 1024;
       device->csf.tiler.initial_chunks = 5;
-      device->csf.tiler.max_chunks = 64;
+      /* Chunks are only allocated when the heap grows, so this is just a cap.
+       * Once it is reached, the tiler OOM handler falls back to incremental
+       * rendering, which faults the GPU on Mali-G720 (and isn't free either),
+       * while a heavy render pass can need hundreds of MB: FurMark at 1080p
+       * uses ~450 MB. 1024 x 2M = 2G.
+       */
+      device->csf.tiler.max_chunks = 1024;
    }
 
    if (arch != 10)

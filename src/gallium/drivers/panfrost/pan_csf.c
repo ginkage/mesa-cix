@@ -1997,7 +1997,8 @@ GENX(csf_init_context)(struct panfrost_context *ctx)
       .initial_chunk_count =
          pan_screen(ctx->base.screen)->csf_tiler_heap.initial_chunks,
       .max_chunks = pan_screen(ctx->base.screen)->csf_tiler_heap.max_chunks,
-      .target_in_flight = 65535,
+      /* See panvk: grow for at most two render passes in flight. */
+      .target_in_flight = 2,
    };
    ret = pan_kmod_ioctl(panfrost_device_fd(dev),
                         DRM_IOCTL_PANTHOR_TILER_HEAP_CREATE, &thc);
